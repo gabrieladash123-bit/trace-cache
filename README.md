@@ -5,7 +5,9 @@
 [![GenVM checks](https://github.com/gabrieladash123-bit/trace-cache/actions/workflows/checks.yml/badge.svg)](https://github.com/gabrieladash123-bit/trace-cache/actions/workflows/checks.yml)
 [Contract](contracts/trace_cache.py) · [Direct tests](tests/direct) · [Submission](SUBMISSION.md)
 
-TraceCache gives policy authors a shared, reproducible cache workload. The contract derives requests from the first 48 transactions of a finalized Gnosis block and calculates the smallest achievable miss count for the chosen capacity. It executes every submitted policy itself and stores the first policy to achieve each strict improvement.
+[StudioNet contract](https://explorer-studio.genlayer.com/address/0x02EcC0A8E990a6510b0b4B2b5b23FeEDa04561FD) · [Proof journal](proofs/studionet.json) · [Hosted verification](https://github.com/gabrieladash123-bit/trace-cache/actions/runs/47273999680)
+
+TraceCache gives policy authors a shared, reproducible cache workload. The contract derives requests from up to the first 48 transactions of a finalized Gnosis block and calculates the smallest achievable miss count for the chosen capacity. It executes every submitted policy itself and stores the first policy to achieve each strict improvement.
 
 ```mermaid
 flowchart LR
@@ -41,6 +43,22 @@ An entrant supplies `recency`, `frequency`, and `lookback`. On a full-cache miss
 
 Opening the same arena again preserves its leader. Equally scoring policies leave the earlier record in place. The published results describe the selected historical workload and policy family.
 
+## StudioNet proof
+
+Gnosis block 49,582,390 provided 37 requests for 34 distinct items. With a three-slot cache, the independent exhaustive solver found an optimum of 34 misses. Two wallets submitted policies, and the second took the lead. [Gnosis block](https://gnosisscan.io/block/49582390)
+
+| Policy `[recency, frequency, lookback]` | Hits | Misses | Excess misses |
+| --- | ---: | ---: | ---: |
+| `[0, 1, 48]` | 2 | 35 | 1 |
+| `[1, 0, 48]` | 3 | 34 | 0 |
+
+| Transaction | Agree votes |
+| --- | ---: |
+| [Deployment](https://explorer-studio.genlayer.com/tx/0x3c1f65cbea745f9ee37614c04cfc447c3b23cc7bb492029ea56cfedcc831f9d7) | 4/5 |
+| [Open finalized trace](https://explorer-studio.genlayer.com/tx/0x2e64d617388bb648901630f380d2836d1a5d337308f535ea61c8be1860afeb50) | 3/5 |
+| [Submit baseline policy](https://explorer-studio.genlayer.com/tx/0x91ca3c10034158d990d377d8370c0a662b903aebc4564ddd44f515d1ed3a4791) | 4/5 |
+| [Submit improved policy](https://explorer-studio.genlayer.com/tx/0xe41b98a063e82dcec6970b19343984788a4f2c5a416f951e572e1d0ebeca1a8b) | 4/5 |
+
 ## Checks
 
 ```sh
@@ -50,4 +68,5 @@ genvm-lint check contracts/trace_cache.py
 python -m pytest tests/direct -q
 npm ci
 npm run preflight
+npm run verify
 ```
